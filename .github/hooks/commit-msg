@@ -1,0 +1,38 @@
+#!/usr/bin/env bash
+# Commit-msg hook (copy to .git/hooks/commit-msg and `chmod +x` locally)
+
+MSG_FILE="$1"
+
+if [ -z "$MSG_FILE" ]; then
+  echo "commit-msg hook: no message file provided" >&2
+  exit 1
+fi
+
+FIRST_LINE=$(head -n1 "$MSG_FILE" | tr -d '\r')
+
+if ! echo "$FIRST_LINE" | grep -Eq '^EPAM-[0-9]+[[:space:]].+'; then
+  cat <<EOF >&2
+ERROR: Commit message validation failed.
+The first line of the commit message must start with the Jira story id, for example:
+
+  EPAM-123 Fix login validation
+
+Your first line was:
+
+  $FIRST_LINE
+
+Please update the commit message to include the Jira id at the start.
+You can fix the latest commit message with:
+
+  git commit --amend
+
+Or edit an earlier commit using an interactive rebase:
+
+  git rebase -i <base>
+
+Commit aborted.
+EOF
+  exit 1
+fi
+
+exit 0
